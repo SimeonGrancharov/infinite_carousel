@@ -144,7 +144,6 @@ export function useInfiniteScroll<T extends HTMLElement>({
 
   return {
     containerRef,
-    height,
     slides,
     trackWidth: loop.trackWidth,
     handlers: {

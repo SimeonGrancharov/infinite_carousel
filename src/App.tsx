@@ -1,6 +1,5 @@
 import { InfiniteCarousel } from './components/InfiniteCarousel/InfiniteCarousel'
 import { usePicsumImages } from './hooks/usePicsumImages'
-import { getPicsumSrc } from './utils/picsum'
 import styles from './App.module.css'
 
 const IMAGE_COUNT = 5
@@ -14,7 +13,7 @@ export default function App() {
 
       {isLoading && <p className={styles.message}>Loading images...</p>}
       {error && <p className={styles.message}>{error}</p>}
-      {images && <InfiniteCarousel images={images} getSrc={getPicsumSrc} />}
+      {images && <InfiniteCarousel images={images} />}
     </main>
   )
 }
