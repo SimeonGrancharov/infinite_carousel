@@ -1,5 +1,5 @@
-const MAX_TRACK_WIDTH = 5_000_000
-const MIN_BLOCK_COUNT = 5
+const TRACK_SLIDE_COUNT = 4000
+const MIN_LAP_COUNT = 5
 
 export type ScrollAnchor = {
   lapIndex: number
@@ -8,7 +8,6 @@ export type ScrollAnchor = {
 }
 
 export type LoopLayout = {
-  lapsPerBlock: number
   lapCount: number
   trackWidth: number
   middlePosition: number
@@ -69,42 +68,31 @@ export function findSlideIndexAt(offsets: readonly number[], positionInLap: numb
   return Math.max(lowIndex, 0)
 }
 
-export function getLoopLayout(lapWidth: number, renderedWidth: number): LoopLayout {
-  if (lapWidth <= 0) {
-    return { lapsPerBlock: 1, lapCount: 0, trackWidth: 0, middlePosition: 0 }
+export function getLoopLayout(lapWidth: number, slideCount: number): LoopLayout {
+  if (lapWidth <= 0 || slideCount === 0) {
+    return { lapCount: 0, trackWidth: 0, middlePosition: 0 }
   }
 
-  const lapsPerBlock = Math.ceil(renderedWidth / lapWidth) + 1
-  const blockWidth = lapsPerBlock * lapWidth
-  const blockCount = Math.max(MIN_BLOCK_COUNT, Math.floor(MAX_TRACK_WIDTH / blockWidth))
+  const lapCount = Math.max(MIN_LAP_COUNT, Math.floor(TRACK_SLIDE_COUNT / slideCount))
 
   return {
-    lapsPerBlock,
-    lapCount: blockCount * lapsPerBlock,
-    trackWidth: blockCount * blockWidth,
-    middlePosition: Math.floor(blockCount / 2) * blockWidth,
+    lapCount,
+    trackWidth: lapCount * lapWidth,
+    middlePosition: Math.floor(lapCount / 2) * lapWidth,
   }
 }
 
 export function getRecenterShift(scrollLeft: number, lapWidth: number, loop: LoopLayout) {
-  if (lapWidth <= 0) {
+  const distanceFromMiddle = scrollLeft - loop.middlePosition
+
+  if (lapWidth <= 0 || Math.abs(distanceFromMiddle) < loop.trackWidth / 4) {
     return 0
   }
 
-  const lapIndex = Math.floor(scrollLeft / lapWidth)
-  const isNearStart = lapIndex < loop.lapsPerBlock
-  const isNearEnd = lapIndex >= loop.lapCount - 2 * loop.lapsPerBlock
-
-  if (!isNearStart && !isNearEnd) {
-    return 0
-  }
-
-  const blockWidth = loop.lapsPerBlock * lapWidth
-
-  return loop.middlePosition - Math.floor(scrollLeft / blockWidth) * blockWidth
+  return -Math.round(distanceFromMiddle / lapWidth) * lapWidth
 }
 
-export function getScrollAnchor(offsets: readonly number[], scrollLeft: number, lapsPerBlock: number): ScrollAnchor {
+export function getScrollAnchor(offsets: readonly number[], scrollLeft: number): ScrollAnchor {
   const lapWidth = offsets[offsets.length - 1]
 
   if (lapWidth <= 0) {
@@ -117,7 +105,7 @@ export function getScrollAnchor(offsets: readonly number[], scrollLeft: number, 
   const slotWidth = offsets[slideIndex + 1] - offsets[slideIndex]
 
   return {
-    lapIndex: lapIndex % lapsPerBlock,
+    lapIndex,
     slideIndex,
     progress: slotWidth > 0 ? (positionInLap - offsets[slideIndex]) / slotWidth : 0,
   }
@@ -131,10 +119,10 @@ export function getAnchorPosition(offsets: readonly number[], anchor: ScrollAnch
     return 0
   }
 
-  const lapIndex = anchor.lapIndex % loop.lapsPerBlock
+  const lapIndex = Math.min(Math.max(anchor.lapIndex, 0), loop.lapCount - 1)
   const slotWidth = offsets[slideIndex + 1] - offsets[slideIndex]
 
-  return loop.middlePosition + lapIndex * lapWidth + offsets[slideIndex] + anchor.progress * slotWidth
+  return lapIndex * lapWidth + offsets[slideIndex] + anchor.progress * slotWidth
 }
 
 function getGlobalSlideStart(offsets: readonly number[], globalIndex: number) {
@@ -192,7 +180,6 @@ export function getVisibleSlides(
   offsets: readonly number[],
   widths: readonly number[],
   range: SlideRange,
-  lapsPerBlock: number,
 ): VisibleSlide[] {
   const slideCount = widths.length
   const lapWidth = offsets[slideCount]
@@ -207,7 +194,7 @@ export function getVisibleSlides(
     const slideIndex = globalIndex - lapIndex * slideCount
 
     slides.push({
-      key: (lapIndex % lapsPerBlock) * slideCount + slideIndex,
+      key: globalIndex,
       index: slideIndex,
       left: getGlobalSlideStart(offsets, globalIndex),
       width: widths[slideIndex],
