@@ -7,18 +7,21 @@ export function useElementSize<T extends HTMLElement>() {
 
   useLayoutEffect(() => {
     const element = ref.current
+
     if (!element) {
       return
     }
 
     const update = () => {
       const { clientWidth: width, clientHeight: height } = element
+
       setSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }))
     }
 
     update()
 
     const observer = new ResizeObserver(() => flushSync(update))
+
     observer.observe(element)
 
     return () => observer.disconnect()

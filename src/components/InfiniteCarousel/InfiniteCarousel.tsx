@@ -42,6 +42,7 @@ export function InfiniteCarousel({
 
   useLayoutEffect(() => {
     const container = containerRef.current
+
     if (!container) {
       return
     }
@@ -51,6 +52,7 @@ export function InfiniteCarousel({
 
   const handleScroll = () => {
     const container = containerRef.current
+
     if (!container) {
       return
     }

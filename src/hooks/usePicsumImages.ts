@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import type { CarouselImage } from '../components/InfiniteCarousel/InfiniteCarousel'
 import { fetchPicsumImages, toCarouselImage } from '../utils/picsum'
 
-type Result = { count: number; images: CarouselImage[]; error?: undefined } | { count: number; images?: undefined; error: string }
+type Result =
+  | { count: number; images: CarouselImage[]; error?: undefined }
+  | { count: number; images?: undefined; error: string }
 
 export function usePicsumImages(count: number) {
   const [result, setResult] = useState<Result>()
@@ -16,6 +18,7 @@ export function usePicsumImages(count: number) {
         if (controller.signal.aborted) {
           return
         }
+
         setResult({ count, error: error instanceof Error ? error.message : 'Something went wrong' })
       })
 

@@ -11,9 +11,11 @@ export async function fetchPicsumImages(count: number, signal?: AbortSignal) {
   const results = await Promise.all(
     Array.from({ length: pages }, async (_, page) => {
       const response = await fetch(`${API_URL}/v2/list?page=${page + 1}&limit=${PAGE_SIZE}`, { signal })
+
       if (!response.ok) {
         throw new Error(`Failed to load images (${response.status})`)
       }
+
       return (await response.json()) as PicsumImage[]
     }),
   )
@@ -35,5 +37,6 @@ export function getPicsumSrc(image: CarouselImage, size: ImageSize) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const height = Math.ceil((size.height * dpr) / SIZE_STEP) * SIZE_STEP
   const width = Math.round((height * image.width) / image.height)
+
   return `${API_URL}/id/${image.id}/${width}/${height}.webp`
 }

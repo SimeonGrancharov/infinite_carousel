@@ -5,6 +5,7 @@ export type ScrollAnchor = {
 
 export function getOffsets(widths: readonly number[], gap: number) {
   const offsets = new Array<number>(widths.length + 1)
+
   offsets[0] = 0
 
   for (let i = 0; i < widths.length; i++) {
@@ -20,6 +21,7 @@ export function findIndexAt(offsets: readonly number[], position: number) {
 
   while (low < high) {
     const mid = (low + high + 1) >> 1
+
     if (offsets[mid] <= position) {
       low = mid
     } else {
@@ -42,6 +44,7 @@ export function getScrollAnchor(offsets: readonly number[], scrollLeft: number):
 
 export function getAnchorPosition(offsets: readonly number[], anchor: ScrollAnchor) {
   const index = Math.min(anchor.index, offsets.length - 2)
+
   if (index < 0) {
     return 0
   }
