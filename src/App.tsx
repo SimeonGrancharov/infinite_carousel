@@ -3,7 +3,7 @@ import { usePicsumImages } from './hooks/usePicsumImages'
 import { getPicsumSrc } from './utils/picsum'
 import styles from './App.module.css'
 
-const IMAGE_COUNT = 30
+const IMAGE_COUNT = 5
 
 export default function App() {
   const { isLoading, images, error } = usePicsumImages(IMAGE_COUNT)

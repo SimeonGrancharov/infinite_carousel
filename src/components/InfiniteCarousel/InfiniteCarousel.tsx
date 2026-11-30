@@ -1,7 +1,5 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react'
-import { useElementSize } from '../../hooks/useElementSize'
-import { useWheelMomentum } from '../../hooks/useWheelMomentum'
-import { getAnchorPosition, getOffsets, getScrollAnchor, type ScrollAnchor } from '../../utils/carouselLayout'
+import type { CSSProperties } from 'react'
+import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
 import styles from './InfiniteCarousel.module.css'
 
 export type CarouselImage = {
@@ -18,12 +16,16 @@ export type ImageSize = {
 }
 
 export type InfiniteCarouselProps = {
+  /** Images to loop through. `width` and `height` are used for the aspect ratio. */
   images: readonly CarouselImage[]
+  /** Builds the image URL for the rendered size. Defaults to `image.src`. */
   getSrc?: (image: CarouselImage, size: ImageSize) => string
+  /** Space between slides in px. Defaults to `16`. */
   gap?: number
-  overscan?: number
+  /** Class for the scroll container. Use it to override the height. */
   className?: string
   style?: CSSProperties
+  /** Accessible name for the carousel. Defaults to `'Image carousel'`. */
   label?: string
 }
 
@@ -35,64 +37,45 @@ export function InfiniteCarousel({
   style,
   label = 'Image carousel',
 }: InfiniteCarouselProps) {
-  const [containerRef, { height }] = useElementSize<HTMLDivElement>()
-  const anchorRef = useRef<ScrollAnchor>({ index: 0, progress: 0 })
-
-  useWheelMomentum(containerRef)
-
-  const widths = images.map((image) => (image.width / image.height) * height)
-  const offsets = getOffsets(widths, gap)
-
-  useLayoutEffect(() => {
-    const container = containerRef.current
-
-    if (!container) {
-      return
-    }
-
-    container.scrollLeft = getAnchorPosition(offsets, anchorRef.current)
-  }, [containerRef, offsets])
-
-  const handleScroll = () => {
-    const container = containerRef.current
-
-    if (!container) {
-      return
-    }
-
-    anchorRef.current = getScrollAnchor(offsets, container.scrollLeft)
-  }
+  const aspectRatios = images.map((image) => image.width / image.height)
+  const { containerRef, height, slides, trackWidth, handlers } = useInfiniteScroll<HTMLDivElement>({ aspectRatios, gap })
 
   return (
     <div
       ref={containerRef}
       className={[styles.carousel, className].filter(Boolean).join(' ')}
-      style={{ '--carousel-gap': `${gap}px`, ...style } as CSSProperties}
+      style={style}
       role="region"
       aria-roledescription="carousel"
       aria-label={label}
       tabIndex={0}
-      onScroll={handleScroll}
+      {...handlers}
     >
-      {images.map((image, index) => {
-        const width = widths[index]
-        const src = getSrc ? getSrc(image, { width, height }) : image.src
+      <div className={styles.track} style={{ width: trackWidth }}>
+        {slides.map((slide) => {
+          const image = images[slide.index]
+          const size = { width: slide.width, height }
+          const src = getSrc ? getSrc(image, size) : image.src
 
-        return (
-          <div key={image.id} className={styles.slide} style={{ width }}>
-            <img
-              className={styles.image}
-              src={src}
-              alt={image.alt}
-              width={image.width}
-              height={image.height}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-            />
-          </div>
-        )
-      })}
+          return (
+            <div
+              key={slide.key}
+              className={styles.slide}
+              style={{ width: slide.width, transform: `translateX(${slide.left}px)` }}
+            >
+              <img
+                className={styles.image}
+                src={src}
+                alt={image.alt}
+                width={image.width}
+                height={image.height}
+                decoding="async"
+                draggable={false}
+              />
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }

@@ -29,6 +29,7 @@ export function useWheelMomentum(ref: RefObject<HTMLElement | null>) {
 
     let velocity = 0
     let position = 0
+    let lastWritten = 0
     let lastTime = 0
     let frame = 0
 
@@ -41,11 +42,17 @@ export function useWheelMomentum(ref: RefObject<HTMLElement | null>) {
     const step = (time: number) => {
       const frames = Math.max(0, Math.min(time - lastTime, 100)) / FRAME_DURATION
       const maxPosition = element.scrollWidth - element.clientWidth
+      const externalShift = element.scrollLeft - lastWritten
+
+      if (Math.abs(externalShift) > 1) {
+        position += externalShift
+      }
 
       lastTime = time
       position = Math.min(Math.max(position + velocity * frames, 0), maxPosition)
       velocity *= FRICTION ** frames
       element.scrollLeft = position
+      lastWritten = element.scrollLeft
 
       const hitStart = position === 0 && velocity < 0
       const hitEnd = position === maxPosition && velocity > 0
@@ -82,6 +89,7 @@ export function useWheelMomentum(ref: RefObject<HTMLElement | null>) {
 
       if (!frame) {
         position = element.scrollLeft
+        lastWritten = position
         lastTime = performance.now()
         frame = requestAnimationFrame(step)
       }
