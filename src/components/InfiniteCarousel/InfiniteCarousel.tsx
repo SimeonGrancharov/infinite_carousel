@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { useElementSize } from '../../hooks/useElementSize'
+import { useWheelMomentum } from '../../hooks/useWheelMomentum'
 import { getAnchorPosition, getOffsets, getScrollAnchor, type ScrollAnchor } from '../../utils/carouselLayout'
 import styles from './InfiniteCarousel.module.css'
 
@@ -36,6 +37,8 @@ export function InfiniteCarousel({
 }: InfiniteCarouselProps) {
   const [containerRef, { height }] = useElementSize<HTMLDivElement>()
   const anchorRef = useRef<ScrollAnchor>({ index: 0, progress: 0 })
+
+  useWheelMomentum(containerRef)
 
   const widths = images.map((image) => (image.width / image.height) * height)
   const offsets = getOffsets(widths, gap)
