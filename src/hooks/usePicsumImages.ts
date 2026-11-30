@@ -13,7 +13,9 @@ export function usePicsumImages(count: number) {
     fetchPicsumImages(count, controller.signal)
       .then((images) => setResult({ count, images: images.map(toCarouselImage) }))
       .catch((error: unknown) => {
-        if (controller.signal.aborted) return
+        if (controller.signal.aborted) {
+          return
+        }
         setResult({ count, error: error instanceof Error ? error.message : 'Something went wrong' })
       })
 

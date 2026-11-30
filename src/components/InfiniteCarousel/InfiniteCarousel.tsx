@@ -1,4 +1,6 @@
-import type { CSSProperties } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { useElementSize } from '../../hooks/useElementSize'
+import { getAnchorPosition, getOffsets, getScrollAnchor, type ScrollAnchor } from '../../utils/carouselLayout'
 import styles from './InfiniteCarousel.module.css'
 
 export type CarouselImage = {
@@ -32,19 +34,43 @@ export function InfiniteCarousel({
   style,
   label = 'Image carousel',
 }: InfiniteCarouselProps) {
-  const height = 400
+  const [containerRef, { height }] = useElementSize<HTMLDivElement>()
+  const anchorRef = useRef<ScrollAnchor>({ index: 0, progress: 0 })
+
+  const widths = images.map((image) => (image.width / image.height) * height)
+  const offsets = getOffsets(widths, gap)
+
+  useLayoutEffect(() => {
+    const container = containerRef.current
+    if (!container) {
+      return
+    }
+
+    container.scrollLeft = getAnchorPosition(offsets, anchorRef.current)
+  }, [containerRef, offsets])
+
+  const handleScroll = () => {
+    const container = containerRef.current
+    if (!container) {
+      return
+    }
+
+    anchorRef.current = getScrollAnchor(offsets, container.scrollLeft)
+  }
 
   return (
     <div
+      ref={containerRef}
       className={[styles.carousel, className].filter(Boolean).join(' ')}
       style={{ '--carousel-gap': `${gap}px`, ...style } as CSSProperties}
       role="region"
       aria-roledescription="carousel"
       aria-label={label}
       tabIndex={0}
+      onScroll={handleScroll}
     >
-      {images.map((image) => {
-        const width = (image.width / image.height) * height
+      {images.map((image, index) => {
+        const width = widths[index]
         const src = getSrc ? getSrc(image, { width, height }) : image.src
 
         return (

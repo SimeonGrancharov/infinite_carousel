@@ -2,6 +2,7 @@ import type { CarouselImage, ImageSize } from '../components/InfiniteCarousel/In
 import type { PicsumImage } from '../types/picsum'
 
 const API_URL = 'https://picsum.photos'
+const SIZE_STEP = 400
 const PAGE_SIZE = 100
 
 export async function fetchPicsumImages(count: number, signal?: AbortSignal) {
@@ -32,7 +33,7 @@ export function toCarouselImage(image: PicsumImage): CarouselImage {
 
 export function getPicsumSrc(image: CarouselImage, size: ImageSize) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  const height = Math.ceil((size.height * dpr) / 100) * 100
+  const height = Math.ceil((size.height * dpr) / SIZE_STEP) * SIZE_STEP
   const width = Math.round((height * image.width) / image.height)
   return `${API_URL}/id/${image.id}/${width}/${height}.webp`
 }
