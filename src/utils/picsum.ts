@@ -36,7 +36,13 @@ export async function fetchPicsumImages(count: number, signal?: AbortSignal) {
   const pages = Array.from({ length: pageCount }, (_, i) => firstPage + i)
   const results = await Promise.all(pages.map((page) => fetchPage(page, signal)))
 
-  return shuffle(results.flat()).slice(0, count)
+  const images = shuffle(results.flat())
+
+  if (images.length === 0) {
+    return images
+  }
+
+  return Array.from({ length: count }, (_, index) => images[index % images.length])
 }
 
 export function toCarouselImage(image: PicsumImage): CarouselImage {

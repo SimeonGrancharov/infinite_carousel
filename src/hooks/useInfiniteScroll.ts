@@ -10,7 +10,7 @@ import {
   getVisibleRange,
   getVisibleSlides,
   isWithinBounds,
-  type SlideRange,
+  type VisibleSlideRange,
 } from "../utils/carouselLayout";
 import { useElementSize } from "./useElementSize";
 import { useWheelMomentum } from "./useWheelMomentum";
@@ -23,8 +23,8 @@ type Options = {
   gap: number;
 };
 
-function isSameRange(a: SlideRange, b: SlideRange) {
-  return a.first === b.first && a.last === b.last;
+function isSameRange(a: VisibleSlideRange, b: VisibleSlideRange) {
+  return a.start === b.start && a.end === b.end;
 }
 
 function getRenderedEdges(scrollLeft: number, viewportWidth: number) {
@@ -44,7 +44,11 @@ export function useInfiniteScroll<T extends HTMLElement>({
   const boundsRef = useRef(EMPTY_BOUNDS);
   const idleTimeoutRef = useRef(0);
   const isTouchingRef = useRef(false);
-  const [range, setRange] = useState<SlideRange>({ first: 0, last: -1 });
+  const [visibleSlidesRange, setVisibleSlidesRange] =
+    useState<VisibleSlideRange>({
+      start: 0,
+      end: -1,
+    });
 
   useWheelMomentum(containerRef);
 
@@ -57,7 +61,8 @@ export function useInfiniteScroll<T extends HTMLElement>({
     return { widths, offsets, lapWidth, loop };
   }, [aspectRatios, height, gap]);
 
-  const slides = getVisibleSlides(offsets, widths, range);
+  const slides = getVisibleSlides(offsets, widths, visibleSlidesRange);
+  console.log(" slides ", slides, visibleSlidesRange);
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -81,7 +86,7 @@ export function useInfiniteScroll<T extends HTMLElement>({
     scrollLeftRef.current = scrollLeft;
     boundsRef.current = getRangeBounds(offsets, next);
     container.scrollLeft = scrollLeft;
-    setRange((prev) => (isSameRange(prev, next) ? prev : next));
+    setVisibleSlidesRange((prev) => (isSameRange(prev, next) ? prev : next));
   }, [containerRef, height, offsets, lapWidth, loop, viewportWidth]);
 
   useEffect(() => {
@@ -130,7 +135,7 @@ export function useInfiniteScroll<T extends HTMLElement>({
     const next = getVisibleRange(offsets, fromPosition, toPosition);
 
     boundsRef.current = getRangeBounds(offsets, next);
-    setRange((prev) => (isSameRange(prev, next) ? prev : next));
+    setVisibleSlidesRange((prev) => (isSameRange(prev, next) ? prev : next));
   };
 
   const onTouchStart = () => {

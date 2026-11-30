@@ -2,6 +2,7 @@
   --bg: #fafafa;
   --text: #111;
   --text-muted: #666;
+  --border: #ddd;
 
   color-scheme: light dark;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -16,6 +17,7 @@
     --bg: #111;
     --text: #f2f2f2;
     --text-muted: #999;
+    --border: #333;
   }
 }
 
