@@ -1,13 +1,13 @@
-import { useState } from 'react'
-import { InfiniteCarousel } from './components/InfiniteCarousel/InfiniteCarousel'
-import { usePicsumImages } from './hooks/usePicsumImages'
-import styles from './App.module.css'
+import { useState } from "react";
+import { InfiniteCarousel } from "./components/InfiniteCarousel/InfiniteCarousel";
+import { usePicsumImages } from "./hooks/usePicsumImages";
+import styles from "./App.module.css";
 
-const IMAGE_COUNTS = [12, 100, 993, 5000]
+const IMAGE_COUNTS = [12, 100, 993, 5000];
 
 export default function App() {
-  const [imageCount, setImageCount] = useState(IMAGE_COUNTS[0])
-  const { isLoading, images, error } = usePicsumImages(imageCount)
+  const [imageCount, setImageCount] = useState(IMAGE_COUNTS[0]);
+  const { isLoading, images, error } = usePicsumImages(imageCount);
 
   return (
     <main className={styles.app}>
@@ -31,5 +31,5 @@ export default function App() {
       {error && <p className={styles.message}>{error}</p>}
       {images && <InfiniteCarousel images={images} />}
     </main>
-  )
+  );
 }

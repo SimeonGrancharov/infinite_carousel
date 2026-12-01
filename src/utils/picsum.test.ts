@@ -35,7 +35,17 @@ afterEach(() => {
 });
 
 describe("toCarouselImage", () => {
-  it("requests one fixed size that keeps the aspect ratio", () => {
+  it("requests a size for regular screens that keeps the aspect ratio", () => {
+    vi.stubGlobal("devicePixelRatio", 1);
+
+    expect(toCarouselImage(createImage(7)).src).toBe(
+      "https://picsum.photos/id/7/900/600.webp",
+    );
+  });
+
+  it("requests a bigger size for high density screens", () => {
+    vi.stubGlobal("devicePixelRatio", 2);
+
     expect(toCarouselImage(createImage(7))).toEqual({
       src: "https://picsum.photos/id/7/1800/1200.webp",
       width: 3000,

@@ -13,6 +13,7 @@
 .track {
   position: relative;
   height: 100%;
+  overflow: hidden;
 }
 
 .slide {
@@ -34,7 +35,7 @@
   transition: opacity 300ms ease-out;
 }
 
-.image[data-loaded='true'] {
+.image[data-loaded="true"] {
   opacity: 1;
 }
 

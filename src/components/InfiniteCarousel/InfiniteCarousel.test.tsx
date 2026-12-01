@@ -35,7 +35,9 @@ afterEach(() => {
 
 describe("InfiniteCarousel", () => {
   it("renders an accessible scroll region", () => {
-    render(<InfiniteCarousel images={createImages(12)} label="Holiday photos" />);
+    render(
+      <InfiniteCarousel images={createImages(12)} label="Holiday photos" />,
+    );
 
     expect(screen.getByRole("region", { name: "Holiday photos" })).toBeTruthy();
   });

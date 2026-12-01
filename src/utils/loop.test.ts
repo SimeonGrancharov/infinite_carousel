@@ -38,7 +38,11 @@ describe("getRecenterShift", () => {
   it("does nothing close to the middle", () => {
     expect(getRecenterShift(loop.middlePosition, lapWidth, loop)).toBe(0);
     expect(
-      getRecenterShift(loop.middlePosition + loop.trackWidth / 5, lapWidth, loop),
+      getRecenterShift(
+        loop.middlePosition + loop.trackWidth / 5,
+        lapWidth,
+        loop,
+      ),
     ).toBe(0);
   });
 
@@ -51,9 +55,9 @@ describe("getRecenterShift", () => {
 
     expect(shift).not.toBe(0);
     expect(Math.abs(shift % lapWidth)).toBe(0);
-    expect(Math.abs(position + shift - loop.middlePosition)).toBeLessThanOrEqual(
-      lapWidth / 2,
-    );
+    expect(
+      Math.abs(position + shift - loop.middlePosition),
+    ).toBeLessThanOrEqual(lapWidth / 2);
   });
 
   it("does nothing without a layout", () => {

@@ -28,7 +28,7 @@ const images = [
   { src: "/city.webp", width: 1080, height: 1350, alt: "City at night" },
 ];
 
-<InfiniteCarousel images={images} gap={16} />
+<InfiniteCarousel images={images} gap={16} />;
 ```
 
 - `images` - what to show. Keep the array stable between renders (state, a constant or `useMemo`), since a new array means a new layout. `width` and `height` only need the right ratio, not the real pixel size. Images without a valid size are shown as squares.

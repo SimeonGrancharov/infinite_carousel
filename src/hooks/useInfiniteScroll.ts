@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { VisibleSlideRange } from "../types/carousel";
 import { getAnchorPosition, getScrollAnchor } from "../utils/anchor";
 import { getLoopLayout, getRecenterShift } from "../utils/loop";
@@ -47,6 +48,7 @@ export function useInfiniteScroll<T extends HTMLElement>({
       start: 0,
       end: -1,
     });
+  const [keyOffset, setKeyOffset] = useState(0);
 
   useWheelMomentum(containerRef);
 
@@ -59,7 +61,12 @@ export function useInfiniteScroll<T extends HTMLElement>({
     return { widths, offsets, lapWidth, loop };
   }, [aspectRatios, height, gap]);
 
-  const slides = getVisibleSlides(offsets, widths, visibleSlidesRange);
+  const slides = getVisibleSlides(
+    offsets,
+    widths,
+    visibleSlidesRange,
+    keyOffset,
+  );
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -99,9 +106,27 @@ export function useInfiniteScroll<T extends HTMLElement>({
 
     const shift = getRecenterShift(container.scrollLeft, lapWidth, loop);
 
-    if (shift !== 0) {
-      container.scrollLeft += shift;
+    if (shift === 0) {
+      return;
     }
+
+    const shiftedSlides = Math.round(shift / lapWidth) * widths.length;
+
+    container.scrollLeft += shift;
+
+    const { scrollLeft } = container;
+    const { fromPosition, toPosition } = getRenderedEdges(
+      scrollLeft,
+      viewportWidth,
+    );
+    const next = getVisibleRange(offsets, fromPosition, toPosition);
+
+    scrollLeftRef.current = scrollLeft;
+    boundsRef.current = getRangeBounds(offsets, next);
+    flushSync(() => {
+      setKeyOffset((prev) => prev - shiftedSlides);
+      setVisibleSlidesRange(next);
+    });
   };
 
   const scheduleRecenter = () => {

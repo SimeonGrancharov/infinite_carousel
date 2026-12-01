@@ -1,31 +1,35 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 export function useElementSize<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
-  const [size, setSize] = useState({ width: 0, height: 0 })
+  const ref = useRef<T>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
 
   useLayoutEffect(() => {
-    const element = ref.current
+    const element = ref.current;
 
     if (!element) {
-      return
+      return;
     }
 
     const update = () => {
-      const { clientWidth: width, clientHeight: height } = element
+      const { clientWidth: width, clientHeight: height } = element;
 
-      setSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }))
-    }
+      setSize((prev) =>
+        prev.width === width && prev.height === height
+          ? prev
+          : { width, height },
+      );
+    };
 
-    update()
+    update();
 
-    const observer = new ResizeObserver(() => flushSync(update))
+    const observer = new ResizeObserver(() => flushSync(update));
 
-    observer.observe(element)
+    observer.observe(element);
 
-    return () => observer.disconnect()
-  }, [])
+    return () => observer.disconnect();
+  }, []);
 
-  return [ref, size] as const
+  return [ref, size] as const;
 }

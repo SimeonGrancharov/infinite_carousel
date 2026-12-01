@@ -64,6 +64,7 @@ export function getVisibleSlides(
   offsets: readonly number[],
   widths: readonly number[],
   range: VisibleSlideRange,
+  keyOffset = 0,
 ): VisibleSlide[] {
   const slideCount = widths.length;
   const lapWidth = offsets[slideCount];
@@ -77,7 +78,7 @@ export function getVisibleSlides(
     const slideIndex = globalIndex % slideCount;
 
     slides.push({
-      key: globalIndex,
+      key: globalIndex + keyOffset,
       index: slideIndex,
       left: getGlobalSlideStart(offsets, globalIndex),
       width: widths[slideIndex],

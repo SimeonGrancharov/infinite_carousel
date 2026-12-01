@@ -36,6 +36,17 @@ describe("getVisibleSlides", () => {
     ]);
   });
 
+  it("shifts keys by the given offset", () => {
+    const slides = getVisibleSlides(
+      offsets,
+      widths,
+      { start: 30, end: 31 },
+      -30,
+    );
+
+    expect(slides.map((slide) => slide.key)).toEqual([0, 1]);
+  });
+
   it("gives repeated images unique keys", () => {
     const slides = getVisibleSlides(offsets, widths, { start: 0, end: 9 });
     const keys = new Set(slides.map((slide) => slide.key));
@@ -67,7 +78,10 @@ describe("range bounds", () => {
   });
 
   it("gives the same result as searching on every scroll", () => {
-    const manyWidths = Array.from({ length: 50 }, (_, i) => 200 + ((i * 137) % 400));
+    const manyWidths = Array.from(
+      { length: 50 },
+      (_, i) => 200 + ((i * 137) % 400),
+    );
     const manyOffsets = getOffsets(manyWidths, 16);
     const viewportWidth = 1200;
     const overscan = 800;
@@ -75,7 +89,11 @@ describe("range bounds", () => {
     let range = { start: 0, end: -1 };
     let searches = 0;
 
-    for (let scrollLeft = 2_000_000; scrollLeft < 2_020_000; scrollLeft += 7.3) {
+    for (
+      let scrollLeft = 2_000_000;
+      scrollLeft < 2_020_000;
+      scrollLeft += 7.3
+    ) {
       const fromPosition = scrollLeft - overscan;
       const toPosition = scrollLeft + viewportWidth + overscan;
 

@@ -87,6 +87,14 @@ describe("useWheelMomentum", () => {
     expect(element.scrollLeft).toBe(1000);
   });
 
+  it("lets the page scroll when there is nothing to scroll", () => {
+    const element = document.createElement("div");
+
+    renderHook(() => useWheelMomentum({ current: element }));
+
+    expect(wheel(element, { deltaY: 100 }).defaultPrevented).toBe(false);
+  });
+
   it("stops gliding when the user touches the carousel", () => {
     const element = createScroller();
 
