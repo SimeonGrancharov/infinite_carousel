@@ -1,32 +1,37 @@
-# React + TypeScript + Vite
+# Infinite Carousel
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An infinite image carousel in React. It loops in both directions, you move it only by scrolling, and it stays smooth whether you give it 12 images or 5,000.
 
-Currently, two official plugins are available:
+## Running it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Then open http://localhost:5173. The buttons at the top switch between 12, 100, 993 and 5,000 images. Picsum has roughly a thousand images, so the 5,000 option repeats them.
+
+Other scripts:
+
+```bash
+npm test          # run the tests once
+npm run test:watch
+npm run lint
+npm run build
+```
+
+## Usage
+
+```tsx
+<InfiniteCarousel
+  images={[{ src: "/photo.webp", width: 3000, height: 2000, alt: "Lake at sunrise" }]}
+  gap={16}
+/>
+```
+
+- `images` - what to show. `width` and `height` only need the right ratio, not the real pixel size. Images without a valid size are shown as squares.
+- `gap` - space between slides in px (default `16`).
+- `className` / `style` - for the scroll container. Change the height with the `--carousel-height` CSS variable (default `clamp(220px, 55vh, 560px)`).
+- `label` - accessible name (default `"Image carousel"`).
+
+The carousel doesn't know where images come from. All the Picsum code lives in the demo.

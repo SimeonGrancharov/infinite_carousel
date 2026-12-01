@@ -49,7 +49,6 @@ export function toCarouselImage(image: PicsumImage): CarouselImage {
   const width = Math.round((IMAGE_HEIGHT * image.width) / image.height)
 
   return {
-    id: image.id,
     src: `${API_URL}/id/${image.id}/${width}/${IMAGE_HEIGHT}.webp`,
     width: image.width,
     height: image.height,

@@ -37,7 +37,6 @@ afterEach(() => {
 describe("toCarouselImage", () => {
   it("requests one fixed size that keeps the aspect ratio", () => {
     expect(toCarouselImage(createImage(7))).toEqual({
-      id: "7",
       src: "https://picsum.photos/id/7/1800/1200.webp",
       width: 3000,
       height: 2000,

@@ -60,7 +60,6 @@ export function useInfiniteScroll<T extends HTMLElement>({
   }, [aspectRatios, height, gap]);
 
   const slides = getVisibleSlides(offsets, widths, visibleSlidesRange);
-  console.log(" slides ", slides, visibleSlidesRange);
 
   useLayoutEffect(() => {
     const container = containerRef.current;

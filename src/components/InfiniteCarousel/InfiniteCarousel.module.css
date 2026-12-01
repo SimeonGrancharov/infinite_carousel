@@ -1,5 +1,5 @@
 .carousel {
-  height: clamp(220px, 55vh, 560px);
+  height: var(--carousel-height, clamp(220px, 55vh, 560px));
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;

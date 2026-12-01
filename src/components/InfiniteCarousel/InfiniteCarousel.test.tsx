@@ -14,7 +14,6 @@ class FakeImage {
 
 function createImages(count: number): CarouselImage[] {
   return Array.from({ length: count }, (_, index) => ({
-    id: String(index),
     src: `https://images.test/${index}.webp`,
     width: index % 2 === 0 ? 1500 : 800,
     height: 1000,
@@ -76,6 +75,16 @@ describe("InfiniteCarousel", () => {
     fireEvent.load(image);
 
     expect(image.dataset.loaded).toBe("true");
+  });
+
+  it("falls back to a square slide when an image has no valid size", () => {
+    const images = [{ src: "broken.webp", width: 0, height: 0, alt: "Broken" }];
+
+    render(<InfiniteCarousel images={images} />);
+
+    expect(screen.getAllByAltText("Broken")[0].parentElement?.style.width).toBe(
+      "400px",
+    );
   });
 
   it("renders nothing for an empty list", () => {
