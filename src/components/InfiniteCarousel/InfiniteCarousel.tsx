@@ -26,8 +26,10 @@ export type InfiniteCarouselProps = {
 }
 
 function getAspectRatio(image: CarouselImage) {
-  if (image.width > 0 && image.height > 0) {
-    return image.width / image.height
+  const ratio = image.width / image.height
+
+  if (Number.isFinite(ratio) && ratio > 0) {
+    return ratio
   }
 
   return 1
@@ -84,8 +86,6 @@ export function InfiniteCarousel({
                 className={styles.image}
                 src={image.src}
                 alt={image.alt}
-                width={image.width}
-                height={image.height}
                 decoding="async"
                 draggable={false}
                 onLoad={handleImageLoad}

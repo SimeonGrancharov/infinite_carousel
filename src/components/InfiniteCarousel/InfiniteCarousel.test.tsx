@@ -78,13 +78,19 @@ describe("InfiniteCarousel", () => {
   });
 
   it("falls back to a square slide when an image has no valid size", () => {
-    const images = [{ src: "broken.webp", width: 0, height: 0, alt: "Broken" }];
+    const images = [
+      { src: "zero.webp", width: 0, height: 0, alt: "Zero" },
+      { src: "infinite.webp", width: Infinity, height: 1000, alt: "Infinite" },
+      { src: "missing.webp", width: Number.NaN, height: 500, alt: "Missing" },
+    ];
 
     render(<InfiniteCarousel images={images} />);
 
-    expect(screen.getAllByAltText("Broken")[0].parentElement?.style.width).toBe(
-      "400px",
-    );
+    for (const alt of ["Zero", "Infinite", "Missing"]) {
+      expect(screen.getAllByAltText(alt)[0].parentElement?.style.width).toBe(
+        "400px",
+      );
+    }
   });
 
   it("renders nothing for an empty list", () => {

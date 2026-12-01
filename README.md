@@ -23,13 +23,15 @@ npm run build
 ## Usage
 
 ```tsx
-<InfiniteCarousel
-  images={[{ src: "/photo.webp", width: 3000, height: 2000, alt: "Lake at sunrise" }]}
-  gap={16}
-/>
+const images = [
+  { src: "/lake.webp", width: 3000, height: 2000, alt: "Lake at sunrise" },
+  { src: "/city.webp", width: 1080, height: 1350, alt: "City at night" },
+];
+
+<InfiniteCarousel images={images} gap={16} />
 ```
 
-- `images` - what to show. `width` and `height` only need the right ratio, not the real pixel size. Images without a valid size are shown as squares.
+- `images` - what to show. Keep the array stable between renders (state, a constant or `useMemo`), since a new array means a new layout. `width` and `height` only need the right ratio, not the real pixel size. Images without a valid size are shown as squares.
 - `gap` - space between slides in px (default `16`).
 - `className` / `style` - for the scroll container. Change the height with the `--carousel-height` CSS variable (default `clamp(220px, 55vh, 560px)`).
 - `label` - accessible name (default `"Image carousel"`).
