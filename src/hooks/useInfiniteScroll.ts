@@ -1,17 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { VisibleSlideRange } from "../types/carousel";
+import { getAnchorPosition, getScrollAnchor } from "../utils/anchor";
+import { getLoopLayout, getRecenterShift } from "../utils/loop";
+import { getOffsets } from "../utils/offsets";
 import {
   EMPTY_BOUNDS,
-  getAnchorPosition,
-  getLoopLayout,
-  getOffsets,
   getRangeBounds,
-  getRecenterShift,
-  getScrollAnchor,
   getVisibleRange,
   getVisibleSlides,
   isWithinBounds,
-  type VisibleSlideRange,
-} from "../utils/carouselLayout";
+} from "../utils/range";
 import { useElementSize } from "./useElementSize";
 import { useWheelMomentum } from "./useWheelMomentum";
 
@@ -149,6 +147,7 @@ export function useInfiniteScroll<T extends HTMLElement>({
 
   return {
     containerRef,
+    visibleSlidesRange,
     slides,
     trackWidth: loop.trackWidth,
     handlers: {

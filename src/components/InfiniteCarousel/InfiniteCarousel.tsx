@@ -1,6 +1,10 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, SyntheticEvent } from 'react'
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
+import { usePreloadImages } from '../../hooks/usePreloadImages'
+import { getPreloadIndexes } from '../../utils/range'
 import styles from './InfiniteCarousel.module.css'
+
+const PRELOAD_SLIDES = 12
 
 export type CarouselImage = {
   id: string
@@ -22,6 +26,10 @@ export type InfiniteCarouselProps = {
   label?: string
 }
 
+function handleImageLoad(event: SyntheticEvent<HTMLImageElement>) {
+  event.currentTarget.dataset.loaded = 'true'
+}
+
 export function InfiniteCarousel({
   images,
   gap = 16,
@@ -30,7 +38,10 @@ export function InfiniteCarousel({
   label = 'Image carousel',
 }: InfiniteCarouselProps) {
   const aspectRatios = images.map((image) => image.width / image.height)
-  const { containerRef, slides, trackWidth, handlers } = useInfiniteScroll<HTMLDivElement>({ aspectRatios, gap })
+  const { containerRef, visibleSlidesRange, slides, trackWidth, handlers } = useInfiniteScroll<HTMLDivElement>({ aspectRatios, gap })
+  const preloadSources = getPreloadIndexes(visibleSlidesRange, images.length, PRELOAD_SLIDES).map((index) => images[index].src)
+
+  usePreloadImages(preloadSources)
 
   return (
     <div
@@ -61,6 +72,7 @@ export function InfiniteCarousel({
                 height={image.height}
                 decoding="async"
                 draggable={false}
+                onLoad={handleImageLoad}
               />
             </div>
           )
